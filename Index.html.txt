@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <title>RBH Halbmonate – §5 TGV Abs. 1</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root{
+      --bg:#0f1115; --card:#161a22; --text:#e9eef7; --muted:#aab4c5; --line:#2a3242;
+      --btn:#232b3a; --btn2:#2e3a52; --good:#20c997; --warn:#ffc107; --bad:#ff6b6b;
+      --shadow: 0 8px 24px rgba(0,0,0,.35);
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f6f7fb; --card:#ffffff; --text:#111827; --muted:#6b7280; --line:#e5e7eb; --btn:#eef2ff; --btn2:#e0e7ff; --shadow: 0 8px 24px rgba(0,0,0,.10); }
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg); color:var(--text);
+      padding: 14px 14px 90px;
+    }
+    header{
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: color-mix(in oklab, var(--bg), transparent 25%);
+      padding: 10px 0 12px;
+      margin-bottom: 10px;
+    }
+    .title{display:flex; align-items:flex-start; gap:12px}
+    .title h1{font-size:18px; margin:0; line-height:1.2}
+    .subtitle{font-size:12px; color:var(--muted); margin-top:4px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    button, .pill{
+      border:1px solid var(--line); background:var(--btn); color:var(--text);
+      padding:10px 12px; border-radius: 999px; cursor:pointer;
+      font-size:13px; line-height:1; box-shadow:none;
+    }
+    button.secondary{background:var(--btn2)}
+    button.danger{border-color: color-mix(in oklab, var(--bad), var(--line) 60%);}
+    button:active{transform: translateY(1px)}
+    .pill{display:inline-flex; align-items:center; gap:8px}
+    .pill input, .pill select{
+      background:transparent; color:var(--text); border:none; outline:none; font-size:13px;
+    }
+    .pill select{appearance:none}
+    .container{max-width: 980px; margin:0 auto}
+    .grid{
+      display:grid; grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .card{
+      background:var(--card); border:1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+    .cardTop{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+    .when{font-weight:700; font-size:14px}
+    .small{font-size:12px; color:var(--muted); margin-top:4px}
+    .status{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+      align-items:center;
+    }
+    label.chk{
+      display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);
+      padding:6px 10px; border-radius:999px; border:1px solid var(--line); background: color-mix(in oklab, var(--card), var(--btn) 35%);
+    }
+    input[type="checkbox"]{width:16px; height:16px}
+    .fields{
+      display:grid; grid-template-columns: 1fr; gap:10px; margin-top:10px;
+    }
+    .fields input[type="text"], .fields textarea{
+      width:100%; padding:10px 12px; border-radius:12px;
+      border:1px solid var(--line); background: color-mix(in oklab, var(--card), var(--bg) 10%);
+      color:var(--text); outline:none; font-size:14px;
+    }
+    .fields textarea{min-height:64px; resize:vertical}
+    .metaRow{display:flex; gap:10px; flex-wrap:wrap}
+    .tag{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      border:1px solid var(--line); color:var(--muted);
+      background: color-mix(in oklab, var(--card), var(--btn) 25%);
+    }
+    .tag.good{border-color: color-mix(in oklab, var(--good), var(--line) 65%); color: color-mix(in oklab, var(--good), var(--text) 30%)}
+    .tag.warn{border-color: color-mix(in oklab, var(--warn), var(--line) 65%); color: color-mix(in oklab, var(--warn), var(--text) 15%)}
+    .tag.bad{border-color: color-mix(in oklab, var(--bad), var(--line) 65%); color: color-mix(in oklab, var(--bad), var(--text) 20%)}
+    .footerBar{
+      position: fixed; left:0; right:0; bottom:0; z-index: 60;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: color-mix(in oklab, var(--bg), transparent 12%);
+      backdrop-filter: blur(14px);
+      border-top:1px solid var(--line);
+    }
+    .footerInner{max-width:980px; margin:0 auto; display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center}
+    .kpi{display:flex; gap:10px; flex-wrap:wrap}
+    .kpi .tag{user-select:none}
+    .mono{font-variant-numeric: tabular-nums}
+    details{margin-top:8px}
+    details summary{cursor:pointer; color:var(--muted); font-size:12px}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div style="font-size:22px; line-height:1">📅</div>
+        <div>
+          <h1>Halbmonatszeiträume RBH – § 5 TGV Abs. 1</h1>
+          <div class="subtitle">iPhone-freundlich · Offline (PWA) · Suche/Filter · Backup/CSV · Ende offen</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="pill">🔎
+          <input id="q" type="text" placeholder="Suche (Datum, Notiz, Zeitraum)..." />
+        </span>
+
+        <span class="pill">Filter:
+          <select id="filter">
+            <option value="all">Alle</option>
+            <option value="open">Offen</option>
+            <option value="requested">Antrag gestellt</option>
+            <option value="paid">Bezahlt</option>
+            <option value="needs">Fehlt etwas</option>
+          </select>
+        </span>
+
+        <button class="secondary" id="addMore">+ weitere Halbmonate erzeugen</button>
+        <button id="exportJson">Backup</button>
+        <button id="importJson">Restore</button>
+        <button id="exportCsv">CSV</button>
+        <button class="danger" id="reset">Reset</button>
+      </div>
+
+      <details>
+        <summary>⚙️ Einstellungen</summary>
+        <div class="row" style="margin-top:10px">
+          <span class="pill">Startdatum:
+            <input id="startDate" type="text" inputmode="numeric" placeholder="24.11.2025" />
+          </span>
+          <span class="pill">Anzahl initial:
+            <select id="initialCount">
+              <option>16</option><option>24</option><option>32</option><option>48</option>
+            </select>
+          </span>
+          <button class="secondary" id="rebuild">Aus Startdatum neu erzeugen</button>
+        </div>
+        <div class="small">
+          Hinweis: Halbmonate sind fest im 14-Tage-Raster wie in deiner Vorlage (Mo–So / 2-Wochen-Blöcke). Startdatum sollte das “Von” eines Blocks sein.
+        </div>
+      </details>
+    </header>
+
+    <main class="grid" id="list"></main>
+  </div>
+
+  <div class="footerBar">
+    <div class="footerInner">
+      <div class="kpi">
+        <span class="tag mono" id="kTotal">0 Einträge</span>
+        <span class="tag good mono" id="kPaid">0 bezahlt</span>
+        <span class="tag warn mono" id="kRequested">0 Antrag</span>
+        <span class="tag bad mono" id="kOpen">0 offen</span>
+      </div>
+      <span class="small">Speichert lokal auf dem iPhone (Safari-Speicher). Backup empfohlen.</span>
+    </div>
+  </div>
+
+<script>
+/**
+ * RBH Halbmonate PWA
+ * Features:
+ * - Auto-Generierung 14-Tage-Blöcke ab Startdatum (Ende offen)
+ * - Unbegrenztes Erweitern
+ * - Checkboxen: Antrag gestellt / bezahlt
+ * - Freitext: Zeitraum + Notizen
+ * - Suche + Filter
+ * - KPIs / Statistik
+ * - Backup/Restore (JSON), CSV Export
+ * - Offline per Service Worker (sw.js)
+ */
+
+const STORAGE_KEY = "rbh_halbmonate_v3";
+const SETTINGS_KEY = "rbh_halbmonate_settings_v1";
+
+const $ = (id) => document.getElementById(id);
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+function parseDEDate(s){
+  // expects DD.MM.YYYY
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec((s||"").trim());
+  if(!m) return null;
+  const d = new Date(Number(m[3]), Number(m[2])-1, Number(m[1]));
+  if(Number.isNaN(d.getTime())) return null;
+  // validate roundtrip
+  if(d.getFullYear()!=Number(m[3]) || d.getMonth()!=Number(m[2])-1 || d.getDate()!=Number(m[1])) return null;
+  return d;
+}
+function formatDEDate(d){
+  return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${d.getFullYear()}`;
+}
+function addDays(d, days){
+  const x = new Date(d);
+  x.setDate(x.getDate() + days);
+  return x;
+}
+function diffDays(a,b){
+  const ms = 24*60*60*1000;
+  return Math.round((b-a)/ms);
+}
+
+function loadSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    return {
+      startVon: s.startVon || "24.11.2025",
+      initialCount: s.initialCount || 16
+    };
+  }catch{
+    return { startVon:"24.11.2025", initialCount:16 };
+  }
+}
+function saveSettings(s){
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+}
+
+function loadData(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if(!d) return null;
+    return d;
+  }catch{
+    return null;
+  }
+}
+function saveData(data){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+/**
+ * Data model:
+ * {
+ *   startVon: "24.11.2025",
+ *   blocks: [
+ *     { von:"24.11.2025", bis:"07.12.2025", antrag:false, bezahlt:false, zeitraum:"", notiz:"", updatedAt: 1700000000000 }
+ *   ]
+ * }
+ */
+
+function makeBlocks(startVonStr, count){
+  const start = parseDEDate(startVonStr);
+  if(!start) throw new Error("Startdatum ungültig (DD.MM.YYYY).");
+  const blocks = [];
+  for(let i=0;i<count;i++){
+    const von = addDays(start, i*14);
+    const bis = addDays(von, 13); // 14 Tage Block inkl.
+    blocks.push({
+      von: formatDEDate(von),
+      bis: formatDEDate(bis),
+      antrag:false,
+      bezahlt:false,
+      zeitraum:"",
+      notiz:"",
+      updatedAt: Date.now()
+    });
+  }
+  return blocks;
+}
+
+function ensureData(){
+  const settings = loadSettings();
+  let data = loadData();
+
+  if(!data || !Array.isArray(data.blocks) || !data.startVon){
+    const blocks = makeBlocks(settings.startVon, Number(settings.initialCount));
+    data = { startVon: settings.startVon, blocks };
+    saveData(data);
+  }
+
+  // reflect settings UI
+  $("startDate").value = settings.startVon;
+  $("initialCount").value = String(settings.initialCount);
+
+  return data;
+}
+
+function computeStateTag(b){
+  // what is missing?
+  const missing = [];
+  if(!b.zeitraum.trim()) missing.push("Zeitraum");
+  // optionally require antrag if bezahlt is checked? -> leave flexible
+  if(missing.length) return { cls:"bad", text:`Fehlt: ${missing.join(", ")}` };
+
+  if(b.bezahlt) return { cls:"good", text:"Bezahlt" };
+  if(b.antrag) return { cls:"warn", text:"Antrag gestellt" };
+  return { cls:"", text:"Offen" };
+}
+
+function render(){
+  const data = ensureData();
+  const q = ($("q").value || "").trim().toLowerCase();
+  const filter = $("filter").value;
+
+  const list = $("list");
+  list.innerHTML = "";
+
+  let shown = 0;
+  let paid = 0, requested = 0, open = 0;
+
+  data.blocks.forEach((b, idx) => {
+    const hay = `${b.von} ${b.bis} ${b.zeitraum} ${b.notiz}`.toLowerCase();
+    if(q && !hay.includes(q)) return;
+
+    const missing = !b.zeitraum.trim();
+    const isPaid = !!b.bezahlt;
+    const isReq = !!b.antrag;
+
+    if(filter === "paid" && !isPaid) return;
+    if(filter === "requested" && !isReq) return;
+    if(filter === "open" && (isPaid || isReq)) return;
+    if(filter === "needs" && !missing) return;
+
+    shown++;
+    if(isPaid) paid++;
+    if(isReq) requested++;
+    if(!isPaid) open++;
+
+    const tag = computeStateTag(b);
+
+    const card = document.createElement("section");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="cardTop">
+        <div>
+          <div class="when">Von <span class="mono">${b.von}</span> – Bis <span class="mono">${b.bis}</span></div>
+          <div class="small">Letzte Änderung: <span class="mono">${new Date(b.updatedAt||Date.now()).toLocaleString()}</span></div>
+        </div>
+        <div class="status">
+          <span class="tag ${tag.cls}">${tag.text}</span>
+          <label class="chk"><input type="checkbox" data-i="${idx}" data-f="antrag" ${b.antrag?"checked":""}> Antrag</label>
+          <label class="chk"><input type="checkbox" data-i="${idx}" data-f="bezahlt" ${b.bezahlt?"checked":""}> bezahlt</label>
+        </div>
+      </div>
+
+      <div class="fields">
+        <input type="text" data-i="${idx}" data-f="zeitraum" placeholder="Zeitraum (z.B. 10.01.–17.01.)" value="${escapeHtml(b.zeitraum||"")}">
+        <textarea data-i="${idx}" data-f="notiz" placeholder="Notizen (optional)">${escapeHtml(b.notiz||"")}</textarea>
+      </div>
+
+      <div class="metaRow" style="margin-top:10px">
+        <span class="tag">#${idx+1}</span>
+        <span class="tag">14 Tage</span>
+        <span class="tag">${monthLabel(b.von)}</span>
+        <button class="secondary" data-action="copy" data-i="${idx}">Duplizieren</button>
+        <button class="danger" data-action="del" data-i="${idx}">Löschen</button>
+      </div>
+    `;
+
+    list.appendChild(card);
+  });
+
+  // KPIs based on shown or total? -> shown for intuitive filter view
+  $("kTotal").textContent = `${shown} Einträge`;
+  $("kPaid").textContent = `${paid} bezahlt`;
+  $("kRequested").textContent = `${requested} Antrag`;
+  $("kOpen").textContent = `${open} offen`;
+
+  // attach handlers once after render
+  list.querySelectorAll("input, textarea").forEach(el => {
+    el.addEventListener("input", onEdit);
+    el.addEventListener("change", onEdit);
+  });
+  list.querySelectorAll("button[data-action]").forEach(btn => {
+    btn.addEventListener("click", onAction);
+  });
+}
+
+function monthLabel(vonStr){
+  const d = parseDEDate(vonStr);
+  if(!d) return "";
+  const m = d.toLocaleString("de-DE", { month:"long" });
+  return `${m} ${d.getFullYear()}`;
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;");
+}
+
+function onEdit(e){
+  const i = Number(e.target.getAttribute("data-i"));
+  const f = e.target.getAttribute("data-f");
+  const data = ensureData();
+  const b = data.blocks[i];
+  if(!b) return;
+
+  if(e.target.type === "checkbox") b[f] = e.target.checked;
+  else b[f] = e.target.value;
+
+  b.updatedAt = Date.now();
+  saveData(data);
+  // light rerender to refresh tags/kpis/last update
+  render();
+}
+
+function onAction(e){
+  const action = e.target.getAttribute("data-action");
+  const i = Number(e.target.getAttribute("data-i"));
+  const data = ensureData();
+
+  if(action === "del"){
+    if(!confirm("Eintrag wirklich löschen?")) return;
+    data.blocks.splice(i,1);
+    saveData(data);
+    render();
+  }
+
+  if(action === "copy"){
+    const src = data.blocks[i];
+    if(!src) return;
+    const copy = JSON.parse(JSON.stringify(src));
+    copy.updatedAt = Date.now();
+    data.blocks.splice(i+1,0,copy);
+    saveData(data);
+    render();
+  }
+}
+
+function addMoreBlocks(n=16){
+  const data = ensureData();
+  const last = data.blocks[data.blocks.length-1];
+  if(!last) return;
+
+  const lastVon = parseDEDate(last.von);
+  if(!lastVon) return;
+
+  const nextStart = addDays(lastVon, 14);
+  const newBlocks = makeBlocks(formatDEDate(nextStart), n);
+  data.blocks.push(...newBlocks);
+  saveData(data);
+  render();
+}
+
+function rebuildFromStart(){
+  const startVon = ($("startDate").value || "").trim();
+  const count = Number($("initialCount").value || 16);
+
+  const s = { startVon, initialCount: count };
+  saveSettings(s);
+
+  if(!confirm("Neu erzeugen überschreibt die aktuelle Liste. Fortfahren?")) return;
+
+  const blocks = makeBlocks(startVon, count);
+  const data = { startVon, blocks };
+  saveData(data);
+  render();
+}
+
+function download(filename, content, mime="application/octet-stream"){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportJson(){
+  const data = ensureData();
+  download(`rbh_backup_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(data, null, 2), "application/json");
+}
+
+function importJson(){
+  const inp = document.createElement("input");
+  inp.type = "file";
+  inp.accept = "application/json";
+  inp.onchange = async () => {
+    const file = inp.files?.[0];
+    if(!file) return;
+    const text = await file.text();
+    try{
+      const data = JSON.parse(text);
+      if(!data || !Array.isArray(data.blocks)) throw new Error("Ungültiges Backup.");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      render();
+      alert("Restore abgeschlossen.");
+    }catch(err){
+      alert("Restore fehlgeschlagen: " + err.message);
+    }
+  };
+  inp.click();
+}
+
+function exportCsv(){
+  const data = ensureData();
+  const header = ["Von","Bis","Antrag gestellt","Zeitraum","bezahlt","Notiz","updatedAt"];
+  const lines = [header.join(";")];
+  data.blocks.forEach(b => {
+    const row = [
+      b.von, b.bis,
+      b.antrag ? "ja":"nein",
+      (b.zeitraum||"").replaceAll("\n"," ").trim(),
+      b.bezahlt ? "ja":"nein",
+      (b.notiz||"").replaceAll("\n"," ").trim(),
+      new Date(b.updatedAt||Date.now()).toISOString()
+    ].map(x => `"${String(x).replaceAll('"','""')}"`);
+    lines.push(row.join(";"));
+  });
+  download(`rbh_${new Date().toISOString().slice(0,10)}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+}
+
+function resetAll(){
+  if(!confirm("Alles zurücksetzen?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  render();
+}
+
+// UI events
+$("q").addEventListener("input", render);
+$("filter").addEventListener("change", render);
+$("addMore").addEventListener("click", () => addMoreBlocks(16));
+$("exportJson").addEventListener("click", exportJson);
+$("importJson").addEventListener("click", importJson);
+$("exportCsv").addEventListener("click", exportCsv);
+$("reset").addEventListener("click", resetAll);
+$("rebuild").addEventListener("click", rebuildFromStart);
+
+// first render
+ensureData();
+render();
+
+// register service worker for offline
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
